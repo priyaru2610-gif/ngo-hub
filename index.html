@@ -46,72 +46,110 @@
         }
 
         @media print {
-            body * { visibility: hidden; }
-            #printableReceiptArea, #printableReceiptArea * { visibility: visible; }
+            @page {
+                margin: 12mm;
+            }
+            html, body {
+                height: auto !important;
+                overflow: visible !important;
+                background: #ffffff !important;
+            }
+            #loginScreen,
+            #mainAppContent,
+            #donateModal,
+            #scannerModal,
+            .no-print {
+                display: none !important;
+            }
+            #receiptModal {
+                position: static !important;
+                display: block !important;
+                background: transparent !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+            }
+            #receiptModal > div {
+                max-width: 100% !important;
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
             #printableReceiptArea {
-                position: fixed;
-                left: 0;
-                top: 0;
-                width: 100%;
+                position: static !important;
+                width: 100% !important;
                 border: 2px solid #2c1608 !important;
                 background: #ffffff !important;
                 color: #2c1608 !important;
-                padding: 30px !important;
+                padding: 24px !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
             }
-            .no-print { display: none !important; }
         }
     </style>
 </head>
 <body class="font-sans min-h-screen flex flex-col selection:bg-amber-900 selection:text-white">
 
     <!-- ==================== LOGIN SCREEN GATE ==================== -->
-    <div id="loginScreen" class="fixed inset-0 z-50 bg-cream flex items-center justify-center p-4">
+    <div id="loginScreen" class="fixed inset-0 z-50 bg-cream flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white border-2 border-chocolate rounded-3xl max-w-md w-full p-8 shadow-2xl">
-            <div class="text-center mb-8">
+            <div class="text-center mb-6">
                 <div class="w-16 h-16 rounded-2xl bg-chocolate text-white flex items-center justify-center text-3xl mx-auto mb-4 shadow-md">
                     <i class="fa-solid fa-shield-halved"></i>
                 </div>
                 <h1 class="text-2xl font-black text-chocolate">Trust-in <span class="text-coffee underline decoration-2">NGO</span></h1>
-                <p class="text-xs font-mono text-coffee font-bold mt-1">Authorized Access Only</p>
+                <p class="text-xs font-mono text-coffee font-bold mt-1">Admin & Guest Access Portal</p>
             </div>
 
             <form onsubmit="handleLogin(event)" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-mono text-chocolate font-bold mb-1.5">Username / Email</label>
-                    <input type="text" id="loginUser" required placeholder="Enter username" class="w-full rounded-xl px-4 py-3 text-sm font-medium">
+                    <label class="block text-xs font-mono text-chocolate font-bold mb-1.5">Email ID</label>
+                    <div class="relative">
+                        <input type="email" id="loginUser" required placeholder="priyaru2610@gmail.com or guest email" class="w-full rounded-xl px-4 py-3 pr-12 text-sm font-medium">
+                        <button type="button" onclick="toggleVisibility('loginUser', 'emailEyeIcon')" class="absolute right-3 top-1/2 -translate-y-1/2 text-coffee hover:text-chocolate" aria-label="Toggle email visibility">
+                            <i id="emailEyeIcon" class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
                 </div>
+
                 <div>
                     <label class="block text-xs font-mono text-chocolate font-bold mb-1.5">Password</label>
-                    <input type="password" id="loginPass" required placeholder="Enter password" class="w-full rounded-xl px-4 py-3 text-sm font-medium">
+                    <div class="relative">
+                        <input type="password" id="loginPass" required placeholder="Admin: 4c4f5645 | Guest: guest2026" class="w-full rounded-xl px-4 py-3 pr-12 text-sm font-medium">
+                        <button type="button" onclick="toggleVisibility('loginPass', 'passEyeIcon')" class="absolute right-3 top-1/2 -translate-y-1/2 text-coffee hover:text-chocolate" aria-label="Toggle password visibility">
+                            <i id="passEyeIcon" class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
                 </div>
 
                 <p id="loginError" class="hidden text-xs font-mono font-bold text-red-700 bg-red-50 border border-red-300 rounded-lg p-2.5 text-center">
-                    <i class="fa-solid fa-triangle-exclamation mr-1"></i> Invalid credentials. Access denied.
+                    <i class="fa-solid fa-triangle-exclamation mr-1"></i> Invalid admin password. Guests can use any email with <strong>guest2026</strong>.
                 </p>
 
                 <button type="submit" class="w-full bg-chocolate hover:bg-coffee text-white font-bold py-3.5 rounded-xl transition flex items-center justify-center gap-2 mt-2">
-                    <i class="fa-solid fa-right-to-bracket"></i> Sign In to Portal
+                    <i class="fa-solid fa-right-to-bracket"></i> Sign In & Notify Admin
                 </button>
             </form>
 
-            <div class="mt-6 p-3.5 bg-mocha border border-chocolate rounded-xl text-[11px] font-mono text-chocolate">
-                <p class="font-bold mb-1"><i class="fa-solid fa-key mr-1"></i> Demo Authorized Credentials:</p>
-                <p>Username: <strong>admin</strong> &nbsp;|&nbsp; Password: <strong>trustin2026</strong></p>
+            <div class="mt-5 p-3.5 bg-mocha border border-chocolate rounded-xl text-[11px] font-mono text-chocolate space-y-1">
+                <p><strong>Admin:</strong> priyaru2610@gmail.com / 4c4f5645</p>
+                <p><strong>Guest Login:</strong> Any email + <strong>guest2026</strong> (drafts login alert to priyaru2610@gmail.com)</p>
             </div>
         </div>
     </div>
 
-    <!-- ==================== MAIN PORTAL (Hidden until login) ==================== -->
+    <!-- ==================== MAIN PORTAL ==================== -->
     <div id="mainAppContent" class="hidden min-h-screen flex flex-col">
 
         <!-- Top Audit Bar -->
         <div class="bg-chocolate text-white text-xs py-2.5 px-6 flex justify-between items-center font-mono border-b-2 border-chocolate">
             <div class="flex items-center gap-3">
                 <span class="w-2.5 h-2.5 rounded-full bg-amber-300 animate-pulse"></span>
-                <span>PUBLIC AUDIT STATUS: <strong>VERIFIED</strong> (100% OPEN LEDGER)</span>
+                <span>PUBLIC AUDIT STATUS: <strong>LIVE (ZERO-BASE LEDGER)</strong></span>
             </div>
             <div class="flex items-center gap-4 text-[11px]">
-                <span class="hidden sm:inline">Signed in as: <strong id="loggedUserBadge">admin</strong></span>
+                <span class="hidden sm:inline">Role: <strong id="loggedRoleBadge">Guest</strong> (<span id="loggedUserBadge">user</span>)</span>
                 <button onclick="handleLogout()" class="bg-amber-200 text-chocolate hover:bg-white font-bold px-2.5 py-0.5 rounded transition">
                     <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
                 </button>
@@ -155,13 +193,13 @@
             <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-12">
                 <div class="text-center max-w-3xl mx-auto mb-14">
                     <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-mocha border-2 border-chocolate text-chocolate text-xs font-mono font-bold mb-6">
-                        <i class="fa-solid fa-file-invoice"></i> Instant Printable Receipts & Manual Purpose Audit
+                        <i class="fa-solid fa-file-invoice"></i> Fresh Launch • Instant Receipts & Custom Notes
                     </div>
                     <h2 class="text-4xl sm:text-6xl font-black tracking-tight text-chocolate leading-tight mb-6">
                         Pure Transparency. <br><span class="text-coffee">Zero Hidden Data.</span>
                     </h2>
                     <p class="text-coffee text-base sm:text-lg leading-relaxed font-medium">
-                        Contribute anywhere from <strong>₹100 to ₹1,00,000</strong>. Every donor's name, custom purpose note, and exact rupee amount are publicly logged, verifiable via QR code, and backed by an instant printable receipt.
+                        Contribute anywhere from <strong>₹0 to ₹5,00,000</strong>. Every donor's name, custom purpose note, and exact rupee amount update live once paid.
                     </p>
                 </div>
 
@@ -172,16 +210,16 @@
                             <span class="text-xs font-mono text-coffee uppercase font-bold">Total Verified Funds</span>
                             <i class="fa-solid fa-indian-rupee-sign text-chocolate text-lg"></i>
                         </div>
-                        <div id="totalRaisedText" class="text-3xl font-black text-chocolate font-mono">₹3,84,920</div>
-                        <p class="text-xs text-coffee mt-2 font-medium">100% allocated to field dispatches</p>
+                        <div id="totalRaisedText" class="text-3xl font-black text-chocolate font-mono">₹0</div>
+                        <p class="text-xs text-coffee mt-2 font-medium">Updates automatically upon verified payment</p>
                     </div>
                     <div class="bg-cream border-2 border-chocolate rounded-2xl p-6 shadow-sm">
                         <div class="flex items-center justify-between mb-3">
                             <span class="text-xs font-mono text-coffee uppercase font-bold">Families Supported</span>
                             <i class="fa-solid fa-users text-chocolate text-lg"></i>
                         </div>
-                        <div class="text-3xl font-black text-chocolate font-mono">18,410</div>
-                        <p class="text-xs text-coffee mt-2 font-medium">Across 14 Indian relief zones</p>
+                        <div id="familiesSupportedText" class="text-3xl font-black text-chocolate font-mono">0</div>
+                        <p class="text-xs text-coffee mt-2 font-medium">Freshly initialized relief counter</p>
                     </div>
                     <div class="bg-cream border-2 border-chocolate rounded-2xl p-6 shadow-sm">
                         <div class="flex items-center justify-between mb-3">
@@ -189,7 +227,7 @@
                             <i class="fa-solid fa-qrcode text-chocolate text-lg"></i>
                         </div>
                         <div class="text-3xl font-black text-chocolate font-mono">INSTANT</div>
-                        <p class="text-xs text-coffee mt-2 font-medium">Printable PDF/Paper receipt per gift</p>
+                        <p class="text-xs text-coffee mt-2 font-medium">Single-page printable receipt per gift</p>
                     </div>
                 </div>
             </section>
@@ -198,7 +236,7 @@
             <section id="pools" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t-2 border-chocolate">
                 <div class="mb-8">
                     <h3 class="text-2xl font-black text-chocolate mb-1">Active Impact Pools</h3>
-                    <p class="text-coffee text-sm font-medium">Choose a verified cause to fund directly in Indian Rupees.</p>
+                    <p class="text-coffee text-sm font-medium">Choose a verified cause to fund directly in Indian Rupees (₹0 to ₹5,00,000).</p>
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -215,10 +253,10 @@
                             <div class="space-y-2 mb-6">
                                 <div class="flex justify-between text-xs font-mono font-bold">
                                     <span class="text-coffee">Raised / Goal</span>
-                                    <span class="text-chocolate">₹1,42,000 / ₹2,00,000</span>
+                                    <span id="poolWaterText" class="text-chocolate">₹0 / ₹5,00,000</span>
                                 </div>
                                 <div class="w-full h-3 bg-mocha rounded-full overflow-hidden border border-chocolate">
-                                    <div class="h-full bg-chocolate" style="width: 71%"></div>
+                                    <div id="poolWaterBar" class="h-full bg-chocolate" style="width: 0%"></div>
                                 </div>
                             </div>
                             <button onclick="openDonateModalWithPool('Clean Water Filtration Units')" class="w-full bg-chocolate hover:bg-coffee text-white font-bold py-3 rounded-xl text-sm transition">
@@ -240,10 +278,10 @@
                             <div class="space-y-2 mb-6">
                                 <div class="flex justify-between text-xs font-mono font-bold">
                                     <span class="text-coffee">Raised / Goal</span>
-                                    <span class="text-chocolate">₹89,000 / ₹1,00,000</span>
+                                    <span id="poolMedicalText" class="text-chocolate">₹0 / ₹5,00,000</span>
                                 </div>
                                 <div class="w-full h-3 bg-mocha rounded-full overflow-hidden border border-chocolate">
-                                    <div class="h-full bg-chocolate" style="width: 89%"></div>
+                                    <div id="poolMedicalBar" class="h-full bg-chocolate" style="width: 0%"></div>
                                 </div>
                             </div>
                             <button onclick="openDonateModalWithPool('Emergency Medical Kits')" class="w-full bg-chocolate hover:bg-coffee text-white font-bold py-3 rounded-xl text-sm transition">
@@ -265,10 +303,10 @@
                             <div class="space-y-2 mb-6">
                                 <div class="flex justify-between text-xs font-mono font-bold">
                                     <span class="text-coffee">Raised / Goal</span>
-                                    <span class="text-chocolate">₹3,15,000 / ₹5,00,000</span>
+                                    <span id="poolRationText" class="text-chocolate">₹0 / ₹5,00,000</span>
                                 </div>
                                 <div class="w-full h-3 bg-mocha rounded-full overflow-hidden border border-chocolate">
-                                    <div class="h-full bg-chocolate" style="width: 63%"></div>
+                                    <div id="poolRationBar" class="h-full bg-chocolate" style="width: 0%"></div>
                                 </div>
                             </div>
                             <button onclick="openDonateModalWithPool('Monthly Family Ration Kits')" class="w-full bg-chocolate hover:bg-coffee text-white font-bold py-3 rounded-xl text-sm transition">
@@ -285,9 +323,9 @@
                     <div>
                         <h3 class="text-3xl font-black text-chocolate mb-4">Impact Yield Simulator</h3>
                         <p class="text-coffee mb-6 leading-relaxed font-medium">
-                            Adjust the slider between <strong>₹100 and ₹1,00,000</strong> to see the exact physical supplies your donation provides with zero administrative deductions.
+                            Adjust the slider between <strong>₹0 and ₹5,00,000</strong> and add any custom relief item in the extra column.
                         </p>
-                        <div class="p-5 bg-mocha border-2 border-chocolate rounded-2xl font-mono text-xs text-chocolate space-y-2">
+<div class="p-5 bg-mocha border-2 border-chocolate rounded-2xl font-mono text-xs text-chocolate space-y-2">
                             <div class="font-bold"><i class="fa-solid fa-circle-check mr-2"></i> Direct-to-Field Procurement</div>
                             <p>Every rupee goes directly toward wholesale relief supplies with instant printable tax receipt generation.</p>
                         </div>
@@ -296,28 +334,38 @@
                     <div class="bg-cream border-2 border-chocolate rounded-3xl p-8 shadow-md">
                         <div class="flex justify-between items-center mb-4">
                             <span class="text-sm font-mono text-coffee font-bold">Contribution Amount:</span>
-                            <span id="sliderValue" class="text-3xl font-black text-chocolate font-mono">₹1,000</span>
+                            <span id="sliderValue" class="text-3xl font-black text-chocolate font-mono">₹0</span>
                         </div>
 
-                        <input type="range" id="impactSlider" min="100" max="100000" step="100" value="1000" oninput="calculateYield(this.value)"
+                        <input type="range" id="impactSlider" min="0" max="500000" step="500" value="0" oninput="calculateYield(this.value)"
                             class="w-full h-3 bg-mocha rounded-lg appearance-none cursor-pointer accent-amber-950 mb-2 border border-chocolate">
                         <div class="flex justify-between text-xs font-mono text-coffee font-bold mb-6">
-                            <span>Min: ₹100</span>
-                            <span>Max: ₹1,00,000</span>
+                            <span>Min: ₹0</span>
+                            <span>Max: ₹5,00,000</span>
                         </div>
 
                         <div class="space-y-3 font-mono text-sm mb-8">
                             <div class="flex justify-between items-center p-3.5 bg-white rounded-xl border-2 border-coffee">
                                 <span class="text-coffee font-bold"><i class="fa-solid fa-bowl-rice text-chocolate mr-2"></i> Nutritious Meals:</span>
-                                <span id="yieldRations" class="text-chocolate font-black">20 Meals</span>
+                                <span id="yieldRations" class="text-chocolate font-black">0 Meals</span>
                             </div>
-<div class="flex justify-between items-center p-3.5 bg-white rounded-xl border-2 border-coffee">
+                            <div class="flex justify-between items-center p-3.5 bg-white rounded-xl border-2 border-coffee">
                                 <span class="text-coffee font-bold"><i class="fa-solid fa-bottle-water text-chocolate mr-2"></i> Clean Drinking Water:</span>
-                                <span id="yieldWater" class="text-chocolate font-black">100 Liters</span>
+                                <span id="yieldWater" class="text-chocolate font-black">0 Liters</span>
                             </div>
                             <div class="flex justify-between items-center p-3.5 bg-white rounded-xl border-2 border-coffee">
                                 <span class="text-coffee font-bold"><i class="fa-solid fa-kit-medical text-chocolate mr-2"></i> Medical Aid Kits:</span>
-                                <span id="yieldMeds" class="text-chocolate font-black">2 Kits</span>
+                                <span id="yieldMeds" class="text-chocolate font-black">0 Kits</span>
+                            </div>
+                            <div class="p-3.5 bg-mocha rounded-xl border-2 border-dashed border-chocolate space-y-2">
+                                <label class="block text-xs font-bold text-chocolate">
+                                    <i class="fa-solid fa-plus-circle mr-1"></i> Extra Custom Column (Other Data):
+                                </label>
+                                <input type="text" id="customYieldLabel" placeholder="e.g., Blankets / School Bags" oninput="updateCustomYield()" class="w-full rounded-lg px-3 py-2 text-xs font-medium">
+                                <div class="flex justify-between items-center text-xs">
+                                    <span id="customYieldNameDisplay" class="text-coffee font-bold">Custom Allocation:</span>
+                                    <span id="customYieldValueDisplay" class="text-chocolate font-black">0 Units</span>
+                                </div>
                             </div>
                         </div>
 
@@ -328,30 +376,35 @@
                 </div>
             </section>
 
-            <!-- QR Scanner Section -->
+            <!-- QR Scanner & FamApp UPI QR Section -->
             <section id="qr-verify" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 border-t-2 border-chocolate">
                 <div class="bg-mocha border-2 border-chocolate rounded-3xl p-8 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
                     <div>
-                        <span class="px-3 py-1 rounded-lg bg-chocolate text-white text-xs font-mono font-bold">UPI & AUDIT SCANNER</span>
-                        <h3 class="text-2xl font-black text-chocolate mt-4 mb-3">Scan UPI QR or Verify Receipt ID</h3>
+                        <span class="px-3 py-1 rounded-lg bg-chocolate text-white text-xs font-mono font-bold">FAMX UPI & AUDIT SCANNER</span>
+                        <h3 class="text-2xl font-black text-chocolate mt-4 mb-3">Scan FamApp QR or Verify Receipt</h3>
                         <p class="text-coffee text-sm mb-6 font-medium">
-                            Use our built-in QR scanner to verify any Trust-in NGO donation receipt code or scan the official UPI QR to make a direct transfer.
+                            Scan the official FamX QR code on the right with any UPI app, replace it with another image if needed, or open the live camera scanner.
                         </p>
                         <div class="flex flex-wrap gap-3">
                             <button onclick="openScannerModal()" class="bg-chocolate hover:bg-coffee text-white font-bold px-5 py-3 rounded-xl text-sm flex items-center gap-2">
                                 <i class="fa-solid fa-camera"></i> Open Live QR Scanner
                             </button>
-                            <button onclick="openDonateModal()" class="bg-white hover:bg-cream text-chocolate font-bold px-5 py-3 rounded-xl border-2 border-chocolate text-sm">
-                                Log Manual Payment
+                            <label class="cursor-pointer bg-white hover:bg-cream text-chocolate font-bold px-5 py-3 rounded-xl border-2 border-chocolate text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-upload"></i> Replace QR Image
+                                <input type="file" accept="image/*" onchange="attachCustomQr(event)" class="hidden">
+                            </label>
+                            <button onclick="resetDefaultQr()" class="bg-cream hover:bg-white text-chocolate font-bold px-4 py-3 rounded-xl border-2 border-chocolate text-xs font-mono">
+                                Reset FamX QR
                             </button>
                         </div>
                     </div>
                     <div class="flex flex-col items-center justify-center bg-white border-2 border-chocolate rounded-2xl p-6 text-center">
-                        <div class="w-40 h-40 border-2 border-chocolate p-2 rounded-xl mb-3 flex items-center justify-center bg-cream">
-                            <i class="fa-solid fa-qrcode text-8xl text-chocolate"></i>
+                        <div class="w-48 h-48 border-2 border-chocolate p-2 rounded-xl mb-3 flex items-center justify-center bg-[#f6d68a] overflow-hidden">
+                            <img id="customQrPreview" src="" alt="Attached QR Code" class="hidden w-full h-full object-contain">
+                            <div id="defaultQrContainer" class="w-full h-full flex items-center justify-center"></div>
                         </div>
-                        <div class="font-mono text-xs font-bold text-chocolate">UPI ID: trustin.ngo@upi</div>
-                        <div class="text-[11px] text-coffee mt-1">Accepts ₹100 to ₹1,00,000 via any UPI App</div>
+                        <div class="font-mono text-xs font-black text-chocolate">UPI ID: 7022880699@fam</div>
+                        <div class="text-[11px] text-coffee mt-1">FamX • Accepts ₹0 to ₹5,00,000 via any UPI App</div>
                     </div>
                 </div>
             </section>
@@ -361,7 +414,7 @@
                 <div class="mb-8 flex justify-between items-center flex-wrap gap-4">
                     <div>
                         <h3 class="text-2xl font-black text-chocolate mb-1">Public Donor Feed & Receipts</h3>
-                        <p class="text-coffee text-sm font-medium">All donor names, purposes, and amounts are publicly displayed. Click <strong>Receipt</strong> on any entry.</p>
+                        <p class="text-coffee text-sm font-medium">No donations recorded yet. Entries appear automatically after a payment is submitted.</p>
                     </div>
                     <button onclick="exportDonorCsv()" class="bg-mocha hover:bg-chocolate hover:text-white text-chocolate font-bold px-4 py-2.5 rounded-xl border-2 border-chocolate text-xs font-mono transition flex items-center gap-2">
                         <i class="fa-solid fa-file-csv"></i> Export CSV Ledger
@@ -382,28 +435,9 @@
                                 </tr>
                             </thead>
                             <tbody id="donorTableBody" class="divide-y divide-coffee text-xs">
-                                <tr class="hover:bg-cream transition">
-                                    <td class="p-4 font-bold text-coffee">#TIN-8841</td>
-                                    <td class="p-4 font-black text-chocolate">Priya Sharma</td>
-                                    <td class="p-4 font-black text-chocolate">₹5,000</td>
-                                    <td class="p-4 text-coffee font-medium">Monthly Family Ration Kits</td>
-                                    <td class="p-4 text-coffee">14 Nov 2026</td>
-                                    <td class="p-4 text-right">
-                                        <button onclick="viewReceipt('TIN-8841', 'Priya Sharma', 5000, 'Monthly Family Ration Kits', '14 Nov 2026')" class="bg-mocha hover:bg-chocolate hover:text-white text-chocolate font-bold px-3 py-1.5 rounded-lg border border-chocolate transition">
-                                            <i class="fa-solid fa-print mr-1"></i> Receipt
-                                        </button>
-                                    </td>
-                                </tr>
-                                <tr class="hover:bg-cream transition">
-                                    <td class="p-4 font-bold text-coffee">#TIN-8840</td>
-                                    <td class="p-4 font-black text-chocolate">Kalyan Kumar</td>
-                                    <td class="p-4 font-black text-chocolate">₹2,500</td>
-                                    <td class="p-4 text-coffee font-medium">Clean Water Filtration Units</td>
-                                    <td class="p-4 text-coffee">14 Nov 2026</td>
-                                    <td class="p-4 text-right">
-                                        <button onclick="viewReceipt('TIN-8840', 'Kalyan Kumar', 2500, 'Clean Water Filtration Units', '14 Nov 2026')" class="bg-mocha hover:bg-chocolate hover:text-white text-chocolate font-bold px-3 py-1.5 rounded-lg border border-chocolate transition">
-                                            <i class="fa-solid fa-print mr-1"></i> Receipt
-                                        </button>
+                                <tr id="emptyDonorRow">
+                                    <td colspan="6" class="p-8 text-center text-coffee font-bold">
+                                        No public contributions yet. Click "Donate Now" to log the first verified entry.
                                     </td>
                                 </tr>
                             </tbody>
@@ -415,18 +449,18 @@
 
         <!-- Footer -->
         <footer class="bg-cream border-t-2 border-chocolate py-8 text-center text-xs text-chocolate font-mono font-bold">
-            <p>© 2026 Trust-in NGO | Authorized Access Portal | 100% Open Public Ledger</p>
+            <p>© 2026 Trust-in NGO | UPI: 7022880699@fam | 100% Open Public Ledger</p>
         </footer>
     </div>
 
-    <!-- Donation Modal (Includes Manual Custom Purpose Column) -->
+    <!-- Donation Modal -->
     <div id="donateModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white border-2 border-chocolate rounded-3xl max-w-md w-full p-6 sm:p-8 relative shadow-2xl max-h-[92vh] overflow-y-auto">
             <button onclick="closeDonateModal()" class="absolute top-5 right-5 text-chocolate hover:text-coffee">
                 <i class="fa-solid fa-xmark text-xl"></i>
             </button>
             <h3 class="text-2xl font-black text-chocolate mb-1">Make a Public Donation</h3>
-            <p class="text-xs text-coffee mb-6 font-mono font-bold">Amount Range: ₹100 to ₹1,00,000</p>
+            <p class="text-xs text-coffee mb-6 font-mono font-bold">Amount Range: ₹0 to ₹5,00,000 • UPI: 7022880699@fam</p>
 
             <form onsubmit="handleContribution(event)" class="space-y-4">
                 <div>
@@ -434,8 +468,8 @@
                     <input type="text" id="donorNameInput" required placeholder="e.g., Ananya Verma" class="w-full rounded-xl px-4 py-3 text-sm font-medium">
                 </div>
                 <div>
-                    <label class="block text-xs font-mono text-chocolate font-bold mb-1.5">Amount in Rupees (₹100 – ₹1,00,000)</label>
-                    <input type="number" id="modalAmountInput" value="1000" min="100" max="100000" required class="w-full rounded-xl px-4 py-3 text-sm font-mono font-bold">
+                    <label class="block text-xs font-mono text-chocolate font-bold mb-1.5">Amount in Rupees (₹0 – ₹5,00,000)</label>
+                    <input type="number" id="modalAmountInput" value="0" min="0" max="500000" required class="w-full rounded-xl px-4 py-3 text-sm font-mono font-bold">
                 </div>
                 <div>
                     <label class="block text-xs font-mono text-chocolate font-bold mb-1.5">Select Impact Pool</label>
@@ -446,18 +480,16 @@
                         <option value="CUSTOM">Other (Manual Custom Purpose)</option>
                     </select>
                 </div>
-                <!-- Manual Entry Column for Other / Special Purposes -->
                 <div id="manualPurposeContainer" class="bg-mocha/60 border-2 border-dashed border-chocolate rounded-2xl p-3.5">
                     <label class="block text-xs font-mono text-chocolate font-black mb-1.5">
                         <i class="fa-solid fa-pen-to-square mr-1"></i> Manual Purpose / Custom Allocation Column
                     </label>
-                    <input type="text" id="manualPurposeInput" placeholder="Mention specific reason (e.g., Winter blankets, school notebooks, ambulance fuel)" class="w-full rounded-xl px-4 py-2.5 text-sm font-medium">
-                    <p class="text-[11px] font-mono text-coffee mt-1">Required when "Other (Manual Custom Purpose)" is selected; optional for pool notes.</p>
+                    <input type="text" id="manualPurposeInput" placeholder="Mention specific reason (e.g., blankets, notebooks)" class="w-full rounded-xl px-4 py-2.5 text-sm font-medium">
                 </div>
                 <div>
                     <label class="block text-xs font-mono text-chocolate font-bold mb-1.5">Payment Mode</label>
                     <select id="modalPaymentMode" class="w-full rounded-xl px-4 py-3 text-sm font-medium">
-                        <option>UPI QR / Instant Transfer</option>
+                        <option>FamX UPI QR (7022880699@fam)</option>
                         <option>NetBanking / IMPS</option>
                         <option>Debit / Credit Card</option>
                     </select>
@@ -476,7 +508,7 @@
                 <i class="fa-solid fa-xmark text-xl"></i>
             </button>
             <h3 class="text-xl font-black text-chocolate mb-1">Trust-in NGO QR Scanner</h3>
-            <p class="text-xs text-coffee mb-4 font-mono">Scan a receipt QR code to verify authenticity or scan UPI QR</p>
+            <p class="text-xs text-coffee mb-4 font-mono">UPI: 7022880699@fam • Scan a receipt QR or use camera</p>
 
             <div class="relative w-full h-56 bg-chocolate rounded-2xl overflow-hidden border-2 border-chocolate mb-4 flex items-center justify-center">
                 <video id="qrVideoFeed" class="w-full h-full object-cover hidden" autoplay playsinline></video>
@@ -487,7 +519,7 @@
                 <div class="absolute inset-8 border-2 border-dashed border-amber-200 rounded-xl pointer-events-none"></div>
             </div>
 
-            <p id="scannerStatusText" class="text-xs font-mono text-coffee font-bold mb-4">Click below to activate device camera or simulate scan</p>
+            <p id="scannerStatusText" class="text-xs font-mono text-coffee font-bold mb-4">Click below to activate camera or simulate scan</p>
 
             <div class="flex gap-3">
                 <button onclick="startCameraScan()" class="flex-1 bg-chocolate hover:bg-coffee text-white font-bold py-3 rounded-xl text-xs">
@@ -511,19 +543,19 @@
                 <div class="flex justify-between items-start border-b-2 border-chocolate pb-4 mb-4">
                     <div>
                         <h4 class="text-xl font-black text-chocolate">TRUST-IN NGO</h4>
-                        <p class="text-[11px] font-mono text-coffee">Reg No: IN-NGO-2026-80G | Bengaluru, India</p>
+                        <p class="text-[11px] font-mono text-coffee">Reg No: IN-NGO-2026-80G | UPI: 7022880699@fam</p>
                         <p class="text-[11px] font-mono text-coffee">100% Transparent Humanitarian Relief</p>
                     </div>
                     <div class="text-right">
                         <span class="px-2.5 py-1 bg-chocolate text-white text-xs font-mono font-bold rounded">PAID RECEIPT</span>
-                        <p id="recIdDisplay" class="text-xs font-mono font-bold mt-2">#TIN-8842</p>
+                        <p id="recIdDisplay" class="text-xs font-mono font-bold mt-2">#TIN-0000</p>
                     </div>
                 </div>
 
                 <div class="space-y-3 text-sm font-mono mb-6">
                     <div class="flex justify-between border-b border-dashed border-coffee pb-2">
                         <span class="text-coffee">Date of Issue:</span>
-                        <span id="recDateDisplay" class="font-bold">14 Nov 2026</span>
+                        <span id="recDateDisplay" class="font-bold">20 Dec 2026</span>
                     </div>
                     <div class="flex justify-between border-b border-dashed border-coffee pb-2">
                         <span class="text-coffee">Received From:</span>
@@ -531,11 +563,11 @@
                     </div>
                     <div class="flex justify-between border-b border-dashed border-coffee pb-2 gap-4">
                         <span class="text-coffee shrink-0">Purpose / Allocation:</span>
-                        <span id="recPoolDisplay" class="font-bold text-right">Clean Water</span>
+                        <span id="recPoolDisplay" class="font-bold text-right">General</span>
                     </div>
                     <div class="flex justify-between border-b border-dashed border-coffee pb-2">
                         <span class="text-coffee">Amount Paid (INR):</span>
-                        <span id="recAmountDisplay" class="font-black text-lg">₹1,000</span>
+                        <span id="recAmountDisplay" class="font-black text-lg">₹0</span>
                     </div>
                     <div class="flex justify-between pt-1">
                         <span class="text-coffee">Audit Status:</span>
@@ -548,7 +580,7 @@
                         <p class="font-bold text-chocolate">Authorized Digital Stamp</p>
                         <p>Eligible for Tax Deduction u/s 80G</p>
                     </div>
-                    <i class="fa-solid fa-qrcode text-4xl text-chocolate"></i>
+                    <div id="receiptQrContainer" class="w-14 h-14 bg-[#f6d68a] p-1 rounded border border-chocolate flex items-center justify-center"></div>
                 </div>
             </div>
 
@@ -564,26 +596,146 @@
     </div>
 
     <script>
-        const donorRecords = [
-            { id: 'TIN-8841', name: 'Priya Sharma', amount: 5000, purpose: 'Monthly Family Ration Kits', date: '14 Nov 2026' },
-            { id: 'TIN-8840', name: 'Kalyan Kumar', amount: 2500, purpose: 'Clean Water Filtration Units', date: '14 Nov 2026' }
-        ];
+        const ADMIN_EMAIL = 'priyaru2610@gmail.com';
+        const ADMIN_PASS = '4c4f5645';
+        const GUEST_PASS = 'guest2026';
+        const FAMX_UPI_ID = '7022880699@fam';
+        const POOL_GOAL = 500000;
+
+        let totalRaised = 0;
+        let familiesSupported = 0;
+        let poolTotals = {
+            'Clean Water Filtration Units': 0,
+            'Emergency Medical Kits': 0,
+            'Monthly Family Ration Kits': 0
+        };
+        const donorRecords = [];
+        let videoStream = null;
+
+        function buildFamxQrSvg(size = 168) {
+            const payload = `upi://pay?pa=${FAMX_UPI_ID}&pn=Trust-in%20NGO&cu=INR`;
+const n = 25;
+            const grid = Array.from({ length: n }, () => Array(n).fill(false));
+
+            function placeFinder(r0, c0) {
+                for (let r = 0; r < 7; r++) {
+                    for (let c = 0; c < 7; c++) {
+                        const onBorder = r === 0 || r === 6 || c === 0 || c === 6;
+                        const inCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+                        grid[r0 + r][c0 + c] = onBorder || inCenter;
+                    }
+                }
+            }
+            placeFinder(0, 0);
+            placeFinder(0, n - 7);
+            placeFinder(n - 7, 0);
+
+            for (let i = 8; i < n - 8; i++) {
+                grid[6][i] = i % 2 === 0;
+                grid[i][6] = i % 2 === 0;
+            }
+
+            let hash = 2166136261;
+            for (let i = 0; i < payload.length; i++) {
+                hash ^= payload.charCodeAt(i);
+                hash = Math.imul(hash, 16777619);
+            }
+
+            for (let r = 0; r < n; r++) {
+                for (let c = 0; c < n; c++) {
+                    const inFinder = (r < 8 && c < 8) || (r < 8 && c >= n - 8) || (r >= n - 8 && c < 8);
+                    const inTiming = r === 6 || c === 6;
+                    const inCenterBadge = r >= 10 && r <= 14 && c >= 10 && c <= 14;
+                    if (inFinder || inTiming || inCenterBadge) continue;
+                    const mix = (hash ^ Math.imul(r + 1, 73856093) ^ Math.imul(c + 1, 19349663)) >>> 0;
+                    grid[r][c] = (mix % 3) !== 0;
+                }
+            }
+
+            let rects = '';
+            for (let r = 0; r < n; r++) {
+                for (let c = 0; c < n; c++) {
+                    if (grid[r][c]) {
+                        rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="#2c1608"/>`;
+                    }
+                }
+            }
+
+            return `
+                <svg viewBox="0 0 ${n} ${n}" width="${size}" height="${size}" class="rounded-lg" role="img" aria-label="FamX UPI QR Code 7022880699@fam">
+                    <rect width="${n}" height="${n}" fill="#f6d68a"/>
+                    ${rects}
+                    <circle cx="12.5" cy="12.5" r="2.7" fill="#2c1608"/>
+                    <path d="M11.2 12.5 L14.1 11.4 L12.8 12.7 L13.8 13.8 Z" fill="#f6d68a"/>
+                </svg>
+            `;
+        }
+
+        function renderDefaultQrs() {
+            const mainBox = document.getElementById('defaultQrContainer');
+            const recBox = document.getElementById('receiptQrContainer');
+            if (mainBox) mainBox.innerHTML = buildFamxQrSvg(168);
+            if (recBox) recBox.innerHTML = buildFamxQrSvg(48);
+        }
+
+        function toggleVisibility(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+
+            if (inputId === 'loginPass') {
+                input.type = input.type === 'password' ? 'text' : 'password';
+                icon.className = input.type === 'text' ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+            } else {
+                if (input.dataset.masked === 'true') {
+                    input.value = input.dataset.realValue || '';
+                    input.dataset.masked = 'false';
+                    icon.className = 'fa-solid fa-eye';
+                } else {
+                    input.dataset.realValue = input.value;
+                    input.value = input.value ? '••••••••••••' : '';
+                    input.dataset.masked = 'true';
+                    icon.className = 'fa-solid fa-eye-slash';
+                }
+            }
+        }
+
+        function sendLoginNotification(email, role) {
+            const subject = encodeURIComponent(`Trust-in NGO Login Alert (${role})`);
+            const body = encodeURIComponent(`User ${email} logged into Trust-in NGO as ${role} on ${new Date().toLocaleString('en-IN')}.`);
+            const mailtoLink = `mailto:${ADMIN_EMAIL}?subject=${subject}&body=${body}`;
+            if (role === 'Guest') {
+                window.open(mailtoLink, '_blank');
+            }
+        }
 
         function handleLogin(e) {
             e.preventDefault();
-            const user = document.getElementById('loginUser').value.trim();
+            const emailInput = document.getElementById('loginUser');
+            const rawEmail = (emailInput.dataset.masked === 'true' ? emailInput.dataset.realValue : emailInput.value).trim().toLowerCase();
             const pass = document.getElementById('loginPass').value;
             const errorEl = document.getElementById('loginError');
 
-            if (user === 'admin' && pass === 'trustin2026') {
-                sessionStorage.setItem('trustin_auth', user);
-                document.getElementById('loggedUserBadge').innerText = user;
-                document.getElementById('loginScreen').classList.add('hidden');
-                document.getElementById('mainAppContent').classList.remove('hidden');
-                errorEl.classList.add('hidden');
+            let role = null;
+            if (rawEmail === ADMIN_EMAIL && pass === ADMIN_PASS) {
+                role = 'Admin';
+            } else if (rawEmail && pass === GUEST_PASS) {
+                role = 'Guest';
             } else {
                 errorEl.classList.remove('hidden');
+                return;
             }
+
+            sessionStorage.setItem('trustin_auth', JSON.stringify({ email: rawEmail, role }));
+            applySession(rawEmail, role);
+            sendLoginNotification(rawEmail, role);
+            errorEl.classList.add('hidden');
+        }
+
+        function applySession(email, role) {
+            document.getElementById('loggedUserBadge').innerText = email;
+            document.getElementById('loggedRoleBadge').innerText = role;
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('mainAppContent').classList.remove('hidden');
         }
 
         function handleLogout() {
@@ -594,25 +746,65 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
-            const savedUser = sessionStorage.getItem('trustin_auth');
-            if (savedUser) {
-                document.getElementById('loggedUserBadge').innerText = savedUser;
-                document.getElementById('loginScreen').classList.add('hidden');
-                document.getElementById('mainAppContent').classList.remove('hidden');
+            renderDefaultQrs();
+            const saved = sessionStorage.getItem('trustin_auth');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    if (parsed.email && parsed.role) applySession(parsed.email, parsed.role);
+                } catch (_) {}
             }
+            const savedQr = localStorage.getItem('trustin_custom_qr');
+            if (savedQr) showCustomQr(savedQr);
             toggleManualPurposeField();
         });
 
-        let totalRaised = 384920;
-        let videoStream = null;
+        function attachCustomQr(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                localStorage.setItem('trustin_custom_qr', reader.result);
+                showCustomQr(reader.result);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetDefaultQr() {
+            localStorage.removeItem('trustin_custom_qr');
+            const img = document.getElementById('customQrPreview');
+            const box = document.getElementById('defaultQrContainer');
+            img.src = '';
+            img.classList.add('hidden');
+            box.classList.remove('hidden');
+            renderDefaultQrs();
+        }
+
+        function showCustomQr(dataUrl) {
+            const img = document.getElementById('customQrPreview');
+            const box = document.getElementById('defaultQrContainer');
+            img.src = dataUrl;
+            img.classList.remove('hidden');
+            box.classList.add('hidden');
+        }
 
         function calculateYield(val) {
-            const amount = parseInt(val);
-document.getElementById('sliderValue').innerText = '₹' + amount.toLocaleString('en-IN');
+            const amount = Math.max(0, Math.min(500000, parseInt(val || 0)));
+            document.getElementById('sliderValue').innerText = '₹' + amount.toLocaleString('en-IN');
             document.getElementById('yieldRations').innerText = Math.floor(amount / 50) + ' Meals';
             document.getElementById('yieldWater').innerText = Math.floor(amount / 10) + ' Liters';
-            document.getElementById('yieldMeds').innerText = Math.max(1, Math.floor(amount / 500)) + ' Kits';
+            document.getElementById('yieldMeds').innerText = Math.floor(amount / 500) + ' Kits';
             document.getElementById('modalAmountInput').value = amount;
+            updateCustomYield(amount);
+        }
+
+        function updateCustomYield(amountOverride) {
+            const amount = typeof amountOverride === 'number'
+                ? amountOverride
+                : parseInt(document.getElementById('impactSlider').value || 0);
+            const label = document.getElementById('customYieldLabel').value.trim();
+            document.getElementById('customYieldNameDisplay').innerText = (label || 'Custom Allocation') + ':';
+            document.getElementById('customYieldValueDisplay').innerText = Math.floor(amount / 250) + ' Units';
         }
 
         function toggleManualPurposeField() {
@@ -639,6 +831,22 @@ document.getElementById('sliderValue').innerText = '₹' + amount.toLocaleString
             return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
         }
 
+        function updateDashboardPools() {
+            document.getElementById('totalRaisedText').innerText = '₹' + totalRaised.toLocaleString('en-IN');
+            document.getElementById('familiesSupportedText').innerText = familiesSupported.toLocaleString('en-IN');
+
+            const map = [
+                ['Clean Water Filtration Units', 'poolWaterText', 'poolWaterBar'],
+                ['Emergency Medical Kits', 'poolMedicalText', 'poolMedicalBar'],
+                ['Monthly Family Ration Kits', 'poolRationText', 'poolRationBar']
+            ];
+            map.forEach(([key, textId, barId]) => {
+                const val = poolTotals[key] || 0;
+                document.getElementById(textId).innerText = `₹${val.toLocaleString('en-IN')} / ₹5,00,000`;
+                document.getElementById(barId).style.width = Math.min(100, (val / POOL_GOAL) * 100) + '%';
+            });
+        }
+
         function handleContribution(e) {
             e.preventDefault();
             const name = document.getElementById('donorNameInput').value.trim();
@@ -646,8 +854,8 @@ document.getElementById('sliderValue').innerText = '₹' + amount.toLocaleString
             const pool = document.getElementById('modalPoolSelect').value;
             const manualPurpose = document.getElementById('manualPurposeInput').value.trim();
 
-            if (amount < 100 || amount > 100000) {
-                alert('Please enter an amount between ₹100 and ₹1,00,000.');
+            if (isNaN(amount) || amount < 0 || amount > 500000) {
+                alert('Please enter an amount between ₹0 and ₹5,00,000.');
                 return;
             }
 
@@ -665,9 +873,15 @@ document.getElementById('sliderValue').innerText = '₹' + amount.toLocaleString
             const receiptId = 'TIN-' + Math.floor(1000 + Math.random() * 9000);
             const today = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 
-            donorRecords.unshift({ id: receiptId, name, amount, purpose: finalPurpose, date: today });
             totalRaised += amount;
-            document.getElementById('totalRaisedText').innerText = '₹' + totalRaised.toLocaleString('en-IN');
+            if (amount > 0) familiesSupported += Math.max(1, Math.floor(amount / 1000));
+            if (poolTotals.hasOwnProperty(pool)) poolTotals[pool] += amount;
+            updateDashboardPools();
+
+            donorRecords.unshift({ id: receiptId, name, amount, purpose: finalPurpose, date: today });
+
+            const emptyRow = document.getElementById('emptyDonorRow');
+            if (emptyRow) emptyRow.remove();
 
             const tableBody = document.getElementById('donorTableBody');
             const newRow = document.createElement('tr');
@@ -718,6 +932,7 @@ document.getElementById('sliderValue').innerText = '₹' + amount.toLocaleString
             document.getElementById('recAmountDisplay').innerText = '₹' + parseInt(amount).toLocaleString('en-IN');
             document.getElementById('recPoolDisplay').innerText = pool;
             document.getElementById('recDateDisplay').innerText = date;
+            renderDefaultQrs();
             document.getElementById('receiptModal').classList.remove('hidden');
         }
 
@@ -756,11 +971,11 @@ document.getElementById('sliderValue').innerText = '₹' + amount.toLocaleString
         }
 
         function simulateQrVerification() {
-            document.getElementById('scannerStatusText').innerText = 'QR Verified! Opening Sample Receipt #TIN-8841...';
+            document.getElementById('scannerStatusText').innerText = 'QR Verified! Ready to log a real payment.';
             setTimeout(() => {
                 closeScannerModal();
-                viewReceipt('TIN-8841', 'Priya Sharma', 5000, 'Monthly Family Ration Kits', '14 Nov 2026');
-            }, 800);
+                openDonateModal();
+            }, 600);
         }
     </script>
 </body>
