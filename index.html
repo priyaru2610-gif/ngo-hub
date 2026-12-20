@@ -324,7 +324,7 @@
                             <span class="text-sm font-mono text-coffee font-bold">Contribution Amount:</span>
                             <span id="sliderValue" class="text-3xl font-black text-chocolate font-mono">₹0</span>
                         </div>
-<input type="range" id="impactSlider" min="0" max="500000" step="500" value="0" oninput="calculateYield(this.value)"
+                        <input type="range" id="impactSlider" min="0" max="500000" step="500" value="0" oninput="calculateYield(this.value)"
                             class="w-full h-3 bg-mocha rounded-lg appearance-none cursor-pointer accent-amber-950 mb-6 border border-chocolate">
 
                         <div class="space-y-3 font-mono text-sm mb-8">
@@ -624,7 +624,7 @@
 
         function saveState() {
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
-}
+            }
 
         function saveState() {
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
@@ -949,3 +949,5 @@
     </script>
 </body>
 </html>
+            
+                        
