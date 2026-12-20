@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trust-in NGO | Transparent Impact & Audit Network</title>
+    <title>Trust-in NGO | Authorized Login & Relief Network</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -26,10 +26,10 @@
         .bg-chocolate { background-color: var(--chocolate-dark); }
         .bg-coffee { background-color: var(--coffee-medium); }
         .bg-coffee:hover { background-color: var(--chocolate-dark); }
-        
+
         .text-chocolate { color: var(--chocolate-dark); }
         .text-coffee { color: var(--coffee-medium); }
-        
+
         .border-chocolate { border-color: var(--chocolate-dark); }
         .border-coffee { border-color: var(--coffee-border); }
 
@@ -45,14 +45,9 @@
             box-shadow: 0 0 0 3px rgba(78, 42, 20, 0.15);
         }
 
-        /* Print Receipt Styling */
         @media print {
-            body * {
-                visibility: hidden;
-            }
-            #printableReceiptArea, #printableReceiptArea * {
-                visibility: visible;
-            }
+            body * { visibility: hidden; }
+            #printableReceiptArea, #printableReceiptArea * { visibility: visible; }
             #printableReceiptArea {
                 position: fixed;
                 left: 0;
@@ -63,324 +58,370 @@
                 color: #2c1608 !important;
                 padding: 30px !important;
             }
-            .no-print {
-                display: none !important;
-            }
+            .no-print { display: none !important; }
         }
     </style>
 </head>
 <body class="font-sans min-h-screen flex flex-col selection:bg-amber-900 selection:text-white">
 
-    <!-- Top Audit Bar -->
-    <div class="bg-chocolate text-white text-xs py-2.5 px-6 flex justify-between items-center font-mono border-b-2 border-chocolate">
-        <div class="flex items-center gap-3">
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-300 animate-pulse"></span>
-            <span>PUBLIC AUDIT STATUS: <strong>VERIFIED</strong> (100% OPEN LEDGER)</span>
-        </div>
-        <div class="hidden sm:flex items-center gap-6 text-[11px]">
-            <span>Limit: ₹100 – ₹1,00,000</span>
-            <span>80G Tax Exempt Eligible</span>
+    <!-- ==================== LOGIN SCREEN GATE ==================== -->
+    <div id="loginScreen" class="fixed inset-0 z-50 bg-cream flex items-center justify-center p-4">
+        <div class="bg-white border-2 border-chocolate rounded-3xl max-w-md w-full p-8 shadow-2xl">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 rounded-2xl bg-chocolate text-white flex items-center justify-center text-3xl mx-auto mb-4 shadow-md">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h1 class="text-2xl font-black text-chocolate">Trust-in <span class="text-coffee underline decoration-2">NGO</span></h1>
+                <p class="text-xs font-mono text-coffee font-bold mt-1">Authorized Access Only</p>
+            </div>
+
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-mono text-chocolate font-bold mb-1.5">Username / Email</label>
+                    <input type="text" id="loginUser" required placeholder="Enter username" class="w-full rounded-xl px-4 py-3 text-sm font-medium">
+                </div>
+                <div>
+                    <label class="block text-xs font-mono text-chocolate font-bold mb-1.5">Password</label>
+                    <input type="password" id="loginPass" required placeholder="Enter password" class="w-full rounded-xl px-4 py-3 text-sm font-medium">
+                </div>
+
+                <p id="loginError" class="hidden text-xs font-mono font-bold text-red-700 bg-red-50 border border-red-300 rounded-lg p-2.5 text-center">
+                    <i class="fa-solid fa-triangle-exclamation mr-1"></i> Invalid credentials. Access denied.
+                </p>
+
+                <button type="submit" class="w-full bg-chocolate hover:bg-coffee text-white font-bold py-3.5 rounded-xl transition flex items-center justify-center gap-2 mt-2">
+                    <i class="fa-solid fa-right-to-bracket"></i> Sign In to Portal
+                </button>
+            </form>
+
+            <div class="mt-6 p-3.5 bg-mocha border border-chocolate rounded-xl text-[11px] font-mono text-chocolate">
+                <p class="font-bold mb-1"><i class="fa-solid fa-key mr-1"></i> Demo Authorized Credentials:</p>
+                <p>Username: <strong>admin</strong> &nbsp;|&nbsp; Password: <strong>trustin2026</strong></p>
+            </div>
         </div>
     </div>
 
-    <!-- Header Navigation -->
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-chocolate">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex justify-between items-center">
+    <!-- ==================== MAIN PORTAL (Hidden until login) ==================== -->
+    <div id="mainAppContent" class="hidden min-h-screen flex flex-col">
+
+        <!-- Top Audit Bar -->
+        <div class="bg-chocolate text-white text-xs py-2.5 px-6 flex justify-between items-center font-mono border-b-2 border-chocolate">
             <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl bg-chocolate flex items-center justify-center text-white font-black text-xl">
-                    <i class="fa-solid fa-hand-holding-heart"></i>
-                </div>
-                <div>
-                    <h1 class="font-black text-xl tracking-tight text-chocolate">Trust-in <span class="text-coffee underline decoration-2">NGO</span></h1>
-                    <p class="text-[11px] text-coffee font-mono font-bold">Direct Indian Relief Network</p>
-                </div>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-300 animate-pulse"></span>
+                <span>PUBLIC AUDIT STATUS: <strong>VERIFIED</strong> (100% OPEN LEDGER)</span>
             </div>
-
-            <nav class="hidden md:flex items-center gap-8 text-sm font-bold text-chocolate">
-                <a href="#pools" class="hover:underline">Impact Pools</a>
-                <a href="#calculator" class="hover:underline">Yield Calculator</a>
-                <a href="#qr-verify" class="hover:underline">QR Scan & Verify</a>
-                <a href="#donors" class="hover:underline">Open Donor Roll</a>
-            </nav>
-
-            <div class="flex items-center gap-3">
-                <button onclick="openScannerModal()" class="bg-mocha hover:bg-amber-100 text-chocolate font-bold px-4 py-2.5 rounded-xl border-2 border-chocolate text-sm transition flex items-center gap-2">
-                    <i class="fa-solid fa-qrcode"></i> <span class="hidden sm:inline">Scan QR</span>
-                </button>
-                <button onclick="openDonateModal()" class="bg-chocolate hover:bg-coffee text-white font-bold px-5 py-2.5 rounded-xl border-2 border-chocolate transition text-sm flex items-center gap-2">
-                    <i class="fa-solid fa-indian-rupee-sign"></i> Donate Now
+            <div class="flex items-center gap-4 text-[11px]">
+                <span class="hidden sm:inline">Signed in as: <strong id="loggedUserBadge">admin</strong></span>
+                <button onclick="handleLogout()" class="bg-amber-200 text-chocolate hover:bg-white font-bold px-2.5 py-0.5 rounded transition">
+                    <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
                 </button>
             </div>
         </div>
-    </header>
 
-    <!-- Main Content -->
-    <main class="flex-grow">
-        <!-- Hero Section -->
-        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-12">
-            <div class="text-center max-w-3xl mx-auto mb-14">
-                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-mocha border-2 border-chocolate text-chocolate text-xs font-mono font-bold mb-6">
-                    <i class="fa-solid fa-file-invoice"></i> Instant Printable Receipts & QR Audit
-                </div>
-                <h2 class="text-4xl sm:text-6xl font-black tracking-tight text-chocolate leading-tight mb-6">
-                    Pure Transparency. <br><span class="text-coffee">Zero Hidden Data.</span>
-                </h2>
-                <p class="text-coffee text-base sm:text-lg leading-relaxed font-medium">
-                    Contribute anywhere from <strong>₹100 to ₹1,00,000</strong>. Every donor's name and exact rupee amount are publicly logged, verifiable via QR code, and backed by an instant printable receipt.
-                </p>
-            </div>
-
-            <!-- Stats Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-                <div class="bg-cream border-2 border-chocolate rounded-2xl p-6 shadow-sm">
-                    <div class="flex items-center justify-between mb-3">
-                        <span class="text-xs font-mono text-coffee uppercase font-bold">Total Verified Funds</span>
-                        <i class="fa-solid fa-indian-rupee-sign text-chocolate text-lg"></i>
-                    </div>
-                    <div id="totalRaisedText" class="text-3xl font-black text-chocolate font-mono">₹3,84,920</div>
-                    <p class="text-xs text-coffee mt-2 font-medium">100% allocated to field dispatches</p>
-                </div>
-                <div class="bg-cream border-2 border-chocolate rounded-2xl p-6 shadow-sm">
-                    <div class="flex items-center justify-between mb-3">
-                        <span class="text-xs font-mono text-coffee uppercase font-bold">Families Supported</span>
-                        <i class="fa-solid fa-users text-chocolate text-lg"></i>
-                    </div>
-                    <div class="text-3xl font-black text-chocolate font-mono">18,410</div>
-                    <p class="text-xs text-coffee mt-2 font-medium">Across 14 Indian relief zones</p>
-                </div>
-                <div class="bg-cream border-2 border-chocolate rounded-2xl p-6 shadow-sm">
-                    <div class="flex items-center justify-between mb-3">
-                        <span class="text-xs font-mono text-coffee uppercase font-bold">Receipt & QR Audit</span>
-                        <i class="fa-solid fa-qrcode text-chocolate text-lg"></i>
-                    </div>
-                    <div class="text-3xl font-black text-chocolate font-mono">INSTANT</div>
-                    <p class="text-xs text-coffee mt-2 font-medium">Printable PDF/Paper receipt per gift</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Impact Pools -->
-        <section id="pools" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t-2 border-chocolate">
-            <div class="mb-8">
-                <h3 class="text-2xl font-black text-chocolate mb-1">Active Impact Pools</h3>
-                <p class="text-coffee text-sm font-medium">Choose a verified cause to fund directly in Indian Rupees.</p>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <!-- Pool 1 -->
-                <div class="bg-cream border-2 border-chocolate rounded-2xl p-6 flex flex-col justify-between">
-                    <div>
-                        <div class="flex justify-between items-center mb-4">
-                            <span class="px-3 py-1 rounded-lg bg-mocha border border-chocolate text-chocolate text-xs font-mono font-bold">Water & Sanitation</span>
-                            <span class="text-xs font-mono text-coffee font-bold">#POOL-01</span>
-                        </div>
-                        <h4 class="text-xl font-black text-chocolate mb-2">Clean Water Filtration Units</h4>
-                        <p class="text-coffee text-sm mb-6">Installing solar water purifiers in rural schools and community centers.</p>
+        <!-- Header Navigation -->
+        <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-chocolate">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-chocolate flex items-center justify-center text-white font-black text-xl">
+                        <i class="fa-solid fa-hand-holding-heart"></i>
                     </div>
                     <div>
-                        <div class="space-y-2 mb-6">
-                            <div class="flex justify-between text-xs font-mono font-bold">
-                                <span class="text-coffee">Raised / Goal</span>
-                                <span class="text-chocolate">₹1,42,000 / ₹2,00,000</span>
-                            </div>
-                            <div class="w-full h-3 bg-mocha rounded-full overflow-hidden border border-chocolate">
-                                <div class="h-full bg-chocolate" style="width: 71%"></div>
-                            </div>
-                        </div>
-                        <button onclick="openDonateModalWithPool('Clean Water Filtration Units')" class="w-full bg-chocolate hover:bg-coffee text-white font-bold py-3 rounded-xl text-sm transition">
-                            Contribute to Water Pool
-                        </button>
+                        <h1 class="font-black text-xl tracking-tight text-chocolate">Trust-in <span class="text-coffee underline decoration-2">NGO</span></h1>
+                        <p class="text-[11px] text-coffee font-mono font-bold">Direct Indian Relief Network</p>
                     </div>
                 </div>
 
-                <!-- Pool 2 -->
-                <div class="bg-cream border-2 border-chocolate rounded-2xl p-6 flex flex-col justify-between">
-                    <div>
-                        <div class="flex justify-between items-center mb-4">
-                            <span class="px-3 py-1 rounded-lg bg-mocha border border-chocolate text-chocolate text-xs font-mono font-bold">Healthcare</span>
-                            <span class="text-xs font-mono text-coffee font-bold">#POOL-02</span>
-                        </div>
-                        <h4 class="text-xl font-black text-chocolate mb-2">Emergency Medical Kits</h4>
-                        <p class="text-coffee text-sm mb-6">Supplying first-aid packs and essential medicines to mobile health camps.</p>
-                    </div>
-                    <div>
-                        <div class="space-y-2 mb-6">
-                            <div class="flex justify-between text-xs font-mono font-bold">
-                                <span class="text-coffee">Raised / Goal</span>
-                                <span class="text-chocolate">₹89,000 / ₹1,00,000</span>
-                            </div>
-                            <div class="w-full h-3 bg-mocha rounded-full overflow-hidden border border-chocolate">
-                                <div class="h-full bg-chocolate" style="width: 89%"></div>
-                            </div>
-                        </div>
-                        <button onclick="openDonateModalWithPool('Emergency Medical Kits')" class="w-full bg-chocolate hover:bg-coffee text-white font-bold py-3 rounded-xl text-sm transition">
-                            Contribute to Medical Pool
-                        </button>
-                    </div>
-                </div>
+                <nav class="hidden md:flex items-center gap-8 text-sm font-bold text-chocolate">
+                    <a href="#pools" class="hover:underline">Impact Pools</a>
+                    <a href="#calculator" class="hover:underline">Yield Calculator</a>
+                    <a href="#qr-verify" class="hover:underline">QR Scan & Verify</a>
+                    <a href="#donors" class="hover:underline">Open Donor Roll</a>
+                </nav>
 
-                <!-- Pool 3 -->
-                <div class="bg-cream border-2 border-chocolate rounded-2xl p-6 flex flex-col justify-between">
-                    <div>
-                        <div class="flex justify-between items-center mb-4">
-                            <span class="px-3 py-1 rounded-lg bg-mocha border border-chocolate text-chocolate text-xs font-mono font-bold">Nutrition</span>
-                            <span class="text-xs font-mono text-coffee font-bold">#POOL-03</span>
-                        </div>
-                        <h4 class="text-xl font-black text-chocolate mb-2">Monthly Family Ration Kits</h4>
-                        <p class="text-coffee text-sm mb-6">Delivering staple grains, pulses, and cooking oil to low-income households.</p>
-                    </div>
-                    <div>
-                        <div class="space-y-2 mb-6">
-                            <div class="flex justify-between text-xs font-mono font-bold">
-                                <span class="text-coffee">Raised / Goal</span>
-                                <span class="text-chocolate">₹3,15,000 / ₹5,00,000</span>
-                            </div>
-                            <div class="w-full h-3 bg-mocha rounded-full overflow-hidden border border-chocolate">
-                                <div class="h-full bg-chocolate" style="width: 63%"></div>
-                            </div>
-                        </div>
-                        <button onclick="openDonateModalWithPool('Monthly Family Ration Kits')" class="w-full bg-chocolate hover:bg-coffee text-white font-bold py-3 rounded-xl text-sm transition">
-                            Contribute to Ration Pool
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Impact Simulator (₹100 to ₹1,00,000) -->
-        <section id="calculator" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 border-t-2 border-chocolate">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-                <div>
-                    <h3 class="text-3xl font-black text-chocolate mb-4">Impact Yield Simulator</h3>
-                    <p class="text-coffee mb-6 leading-relaxed font-medium">
-                        Adjust the slider between <strong>₹100 and ₹1,00,000</strong> to see the exact physical supplies your donation provides with zero administrative deductions.
-                    </p>
-                    <div class="p-5 bg-mocha border-2 border-chocolate rounded-2xl font-mono text-xs text-chocolate space-y-2">
-                        <div class="font-bold"><i class="fa-solid fa-circle-check mr-2"></i> Direct-to-Field Procurement</div>
-                        <p>Every rupee goes directly toward wholesale relief supplies with instant printable tax receipt generation.</p>
-                    </div>
-                </div>
-
-                <div class="bg-cream border-2 border-chocolate rounded-3xl p-8 shadow-md">
-                    <div class="flex justify-between items-center mb-4">
-                        <span class="text-sm font-mono text-coffee font-bold">Contribution Amount:</span>
-                        <span id="sliderValue" class="text-3xl font-black text-chocolate font-mono">₹1,000</span>
-                    </div>
-
-                    <input type="range" id="impactSlider" min="100" max="100000" step="100" value="1000" oninput="calculateYield(this.value)"
-                        class="w-full h-3 bg-mocha rounded-lg appearance-none cursor-pointer accent-amber-950 mb-2 border border-chocolate">
-                    <div class="flex justify-between text-xs font-mono text-coffee font-bold mb-6">
-                        <span>Min: ₹100</span>
-                        <span>Max: ₹1,00,000</span>
-                    </div>
-
-                    <div class="space-y-3 font-mono text-sm mb-8">
-                        <div class="flex justify-between items-center p-3.5 bg-white rounded-xl border-2 border-coffee">
-                            <span class="text-coffee font-bold"><i class="fa-solid fa-bowl-rice text-chocolate mr-2"></i> Nutritious Meals:</span>
-                            <span id="yieldRations" class="text-chocolate font-black">20 Meals</span>
-                        </div>
-                        <div class="flex justify-between items-center p-3.5 bg-white rounded-xl border-2 border-coffee">
-                            <span class="text-coffee font-bold"><i class="fa-solid fa-bottle-water text-chocolate mr-2"></i> Clean Drinking Water:</span>
-                            <span id="yieldWater" class="text-chocolate font-black">100 Liters</span>
-                        </div>
-                        <div class="flex justify-between items-center p-3.5 bg-white rounded-xl border-2 border-coffee">
-                            <span class="text-coffee font-bold"><i class="fa-solid fa-kit-medical text-chocolate mr-2"></i> Medical Aid Kits:</span>
-                            <span id="yieldMeds" class="text-chocolate font-black">2 Kits</span>
-                        </div>
-                    </div>
-
-                    <button onclick="openDonateModal()" class="w-full bg-chocolate hover:bg-coffee text-white font-bold py-4 rounded-xl transition">
-                        Proceed to Donate & Get Receipt
+                <div class="flex items-center gap-3">
+                    <button onclick="openScannerModal()" class="bg-mocha hover:bg-amber-100 text-chocolate font-bold px-4 py-2.5 rounded-xl border-2 border-chocolate text-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-qrcode"></i> <span class="hidden sm:inline">Scan QR</span>
+                    </button>
+                    <button onclick="openDonateModal()" class="bg-chocolate hover:bg-coffee text-white font-bold px-5 py-2.5 rounded-xl border-2 border-chocolate transition text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-indian-rupee-sign"></i> Donate Now
                     </button>
                 </div>
             </div>
-        </section>
+        </header>
 
-        <!-- QR Scanner & Quick Payment Section -->
-        <section id="qr-verify" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 border-t-2 border-chocolate">
-            <div class="bg-mocha border-2 border-chocolate rounded-3xl p-8 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-                <div>
-                    <span class="px-3 py-1 rounded-lg bg-chocolate text-white text-xs font-mono font-bold">UPI & AUDIT SCANNER</span>
-                    <h3 class="text-2xl font-black text-chocolate mt-4 mb-3">Scan UPI QR or Verify Receipt ID</h3>
-                    <p class="text-coffee text-sm mb-6 font-medium">
-                        Use our built-in QR scanner to verify any Trust-in NGO donation receipt code or scan the official UPI QR to make a direct transfer.
+        <!-- Main Content -->
+        <main class="flex-grow">
+            <!-- Hero Section -->
+            <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-12">
+                <div class="text-center max-w-3xl mx-auto mb-14">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-mocha border-2 border-chocolate text-chocolate text-xs font-mono font-bold mb-6">
+                        <i class="fa-solid fa-file-invoice"></i> Instant Printable Receipts & Manual Purpose Audit
+                    </div>
+                    <h2 class="text-4xl sm:text-6xl font-black tracking-tight text-chocolate leading-tight mb-6">
+                        Pure Transparency. <br><span class="text-coffee">Zero Hidden Data.</span>
+                    </h2>
+                    <p class="text-coffee text-base sm:text-lg leading-relaxed font-medium">
+                        Contribute anywhere from <strong>₹100 to ₹1,00,000</strong>. Every donor's name, custom purpose note, and exact rupee amount are publicly logged, verifiable via QR code, and backed by an instant printable receipt.
                     </p>
-                    <div class="flex flex-wrap gap-3">
-                        <button onclick="openScannerModal()" class="bg-chocolate hover:bg-coffee text-white font-bold px-5 py-3 rounded-xl text-sm flex items-center gap-2">
-                            <i class="fa-solid fa-camera"></i> Open Live QR Scanner
-                        </button>
-                        <button onclick="openDonateModal()" class="bg-white hover:bg-cream text-chocolate font-bold px-5 py-3 rounded-xl border-2 border-chocolate text-sm">
-                            Log Manual Payment
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                    <div class="bg-cream border-2 border-chocolate rounded-2xl p-6 shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-mono text-coffee uppercase font-bold">Total Verified Funds</span>
+                            <i class="fa-solid fa-indian-rupee-sign text-chocolate text-lg"></i>
+                        </div>
+                        <div id="totalRaisedText" class="text-3xl font-black text-chocolate font-mono">₹3,84,920</div>
+                        <p class="text-xs text-coffee mt-2 font-medium">100% allocated to field dispatches</p>
+                    </div>
+                    <div class="bg-cream border-2 border-chocolate rounded-2xl p-6 shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-mono text-coffee uppercase font-bold">Families Supported</span>
+                            <i class="fa-solid fa-users text-chocolate text-lg"></i>
+                        </div>
+                        <div class="text-3xl font-black text-chocolate font-mono">18,410</div>
+                        <p class="text-xs text-coffee mt-2 font-medium">Across 14 Indian relief zones</p>
+                    </div>
+                    <div class="bg-cream border-2 border-chocolate rounded-2xl p-6 shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-mono text-coffee uppercase font-bold">Receipt & QR Audit</span>
+                            <i class="fa-solid fa-qrcode text-chocolate text-lg"></i>
+                        </div>
+                        <div class="text-3xl font-black text-chocolate font-mono">INSTANT</div>
+                        <p class="text-xs text-coffee mt-2 font-medium">Printable PDF/Paper receipt per gift</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Impact Pools -->
+            <section id="pools" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t-2 border-chocolate">
+                <div class="mb-8">
+                    <h3 class="text-2xl font-black text-chocolate mb-1">Active Impact Pools</h3>
+                    <p class="text-coffee text-sm font-medium">Choose a verified cause to fund directly in Indian Rupees.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div class="bg-cream border-2 border-chocolate rounded-2xl p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-center mb-4">
+                                <span class="px-3 py-1 rounded-lg bg-mocha border border-chocolate text-chocolate text-xs font-mono font-bold">Water & Sanitation</span>
+                                <span class="text-xs font-mono text-coffee font-bold">#POOL-01</span>
+                            </div>
+                            <h4 class="text-xl font-black text-chocolate mb-2">Clean Water Filtration Units</h4>
+                            <p class="text-coffee text-sm mb-6">Installing solar water purifiers in rural schools and community centers.</p>
+                        </div>
+                        <div>
+                            <div class="space-y-2 mb-6">
+                                <div class="flex justify-between text-xs font-mono font-bold">
+                                    <span class="text-coffee">Raised / Goal</span>
+                                    <span class="text-chocolate">₹1,42,000 / ₹2,00,000</span>
+                                </div>
+                                <div class="w-full h-3 bg-mocha rounded-full overflow-hidden border border-chocolate">
+                                    <div class="h-full bg-chocolate" style="width: 71%"></div>
+                                </div>
+                            </div>
+                            <button onclick="openDonateModalWithPool('Clean Water Filtration Units')" class="w-full bg-chocolate hover:bg-coffee text-white font-bold py-3 rounded-xl text-sm transition">
+                                Contribute to Water Pool
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-cream border-2 border-chocolate rounded-2xl p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-center mb-4">
+                                <span class="px-3 py-1 rounded-lg bg-mocha border border-chocolate text-chocolate text-xs font-mono font-bold">Healthcare</span>
+                                <span class="text-xs font-mono text-coffee font-bold">#POOL-02</span>
+                            </div>
+                            <h4 class="text-xl font-black text-chocolate mb-2">Emergency Medical Kits</h4>
+                            <p class="text-coffee text-sm mb-6">Supplying first-aid packs and essential medicines to mobile health camps.</p>
+                        </div>
+                        <div>
+                            <div class="space-y-2 mb-6">
+                                <div class="flex justify-between text-xs font-mono font-bold">
+                                    <span class="text-coffee">Raised / Goal</span>
+                                    <span class="text-chocolate">₹89,000 / ₹1,00,000</span>
+                                </div>
+                                <div class="w-full h-3 bg-mocha rounded-full overflow-hidden border border-chocolate">
+                                    <div class="h-full bg-chocolate" style="width: 89%"></div>
+                                </div>
+                            </div>
+                            <button onclick="openDonateModalWithPool('Emergency Medical Kits')" class="w-full bg-chocolate hover:bg-coffee text-white font-bold py-3 rounded-xl text-sm transition">
+                                Contribute to Medical Pool
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-cream border-2 border-chocolate rounded-2xl p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-center mb-4">
+                                <span class="px-3 py-1 rounded-lg bg-mocha border border-chocolate text-chocolate text-xs font-mono font-bold">Nutrition</span>
+                                <span class="text-xs font-mono text-coffee font-bold">#POOL-03</span>
+                            </div>
+                            <h4 class="text-xl font-black text-chocolate mb-2">Monthly Family Ration Kits</h4>
+                            <p class="text-coffee text-sm mb-6">Delivering staple grains, pulses, and cooking oil to low-income households.</p>
+                        </div>
+                        <div>
+                            <div class="space-y-2 mb-6">
+                                <div class="flex justify-between text-xs font-mono font-bold">
+                                    <span class="text-coffee">Raised / Goal</span>
+                                    <span class="text-chocolate">₹3,15,000 / ₹5,00,000</span>
+                                </div>
+                                <div class="w-full h-3 bg-mocha rounded-full overflow-hidden border border-chocolate">
+                                    <div class="h-full bg-chocolate" style="width: 63%"></div>
+                                </div>
+                            </div>
+                            <button onclick="openDonateModalWithPool('Monthly Family Ration Kits')" class="w-full bg-chocolate hover:bg-coffee text-white font-bold py-3 rounded-xl text-sm transition">
+                                Contribute to Ration Pool
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Impact Simulator -->
+            <section id="calculator" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 border-t-2 border-chocolate">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <h3 class="text-3xl font-black text-chocolate mb-4">Impact Yield Simulator</h3>
+                        <p class="text-coffee mb-6 leading-relaxed font-medium">
+                            Adjust the slider between <strong>₹100 and ₹1,00,000</strong> to see the exact physical supplies your donation provides with zero administrative deductions.
+                        </p>
+                        <div class="p-5 bg-mocha border-2 border-chocolate rounded-2xl font-mono text-xs text-chocolate space-y-2">
+                            <div class="font-bold"><i class="fa-solid fa-circle-check mr-2"></i> Direct-to-Field Procurement</div>
+                            <p>Every rupee goes directly toward wholesale relief supplies with instant printable tax receipt generation.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-cream border-2 border-chocolate rounded-3xl p-8 shadow-md">
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-sm font-mono text-coffee font-bold">Contribution Amount:</span>
+                            <span id="sliderValue" class="text-3xl font-black text-chocolate font-mono">₹1,000</span>
+                        </div>
+
+                        <input type="range" id="impactSlider" min="100" max="100000" step="100" value="1000" oninput="calculateYield(this.value)"
+                            class="w-full h-3 bg-mocha rounded-lg appearance-none cursor-pointer accent-amber-950 mb-2 border border-chocolate">
+                        <div class="flex justify-between text-xs font-mono text-coffee font-bold mb-6">
+                            <span>Min: ₹100</span>
+                            <span>Max: ₹1,00,000</span>
+                        </div>
+
+                        <div class="space-y-3 font-mono text-sm mb-8">
+                            <div class="flex justify-between items-center p-3.5 bg-white rounded-xl border-2 border-coffee">
+                                <span class="text-coffee font-bold"><i class="fa-solid fa-bowl-rice text-chocolate mr-2"></i> Nutritious Meals:</span>
+                                <span id="yieldRations" class="text-chocolate font-black">20 Meals</span>
+                            </div>
+<div class="flex justify-between items-center p-3.5 bg-white rounded-xl border-2 border-coffee">
+                                <span class="text-coffee font-bold"><i class="fa-solid fa-bottle-water text-chocolate mr-2"></i> Clean Drinking Water:</span>
+                                <span id="yieldWater" class="text-chocolate font-black">100 Liters</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3.5 bg-white rounded-xl border-2 border-coffee">
+                                <span class="text-coffee font-bold"><i class="fa-solid fa-kit-medical text-chocolate mr-2"></i> Medical Aid Kits:</span>
+                                <span id="yieldMeds" class="text-chocolate font-black">2 Kits</span>
+                            </div>
+                        </div>
+
+                        <button onclick="openDonateModal()" class="w-full bg-chocolate hover:bg-coffee text-white font-bold py-4 rounded-xl transition">
+                            Proceed to Donate & Get Receipt
                         </button>
                     </div>
                 </div>
-                <div class="flex flex-col items-center justify-center bg-white border-2 border-chocolate rounded-2xl p-6 text-center">
-                    <div class="w-40 h-40 border-2 border-chocolate p-2 rounded-xl mb-3 flex items-center justify-center bg-cream">
-                        <i class="fa-solid fa-qrcode text-8xl text-chocolate"></i>
+            </section>
+
+            <!-- QR Scanner Section -->
+            <section id="qr-verify" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 border-t-2 border-chocolate">
+                <div class="bg-mocha border-2 border-chocolate rounded-3xl p-8 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <span class="px-3 py-1 rounded-lg bg-chocolate text-white text-xs font-mono font-bold">UPI & AUDIT SCANNER</span>
+                        <h3 class="text-2xl font-black text-chocolate mt-4 mb-3">Scan UPI QR or Verify Receipt ID</h3>
+                        <p class="text-coffee text-sm mb-6 font-medium">
+                            Use our built-in QR scanner to verify any Trust-in NGO donation receipt code or scan the official UPI QR to make a direct transfer.
+                        </p>
+                        <div class="flex flex-wrap gap-3">
+                            <button onclick="openScannerModal()" class="bg-chocolate hover:bg-coffee text-white font-bold px-5 py-3 rounded-xl text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-camera"></i> Open Live QR Scanner
+                            </button>
+                            <button onclick="openDonateModal()" class="bg-white hover:bg-cream text-chocolate font-bold px-5 py-3 rounded-xl border-2 border-chocolate text-sm">
+                                Log Manual Payment
+                            </button>
+                        </div>
                     </div>
-                    <div class="font-mono text-xs font-bold text-chocolate">UPI ID: trustin.ngo@upi</div>
-                    <div class="text-[11px] text-coffee mt-1">Accepts ₹100 to ₹1,00,000 via any UPI App</div>
+                    <div class="flex flex-col items-center justify-center bg-white border-2 border-chocolate rounded-2xl p-6 text-center">
+                        <div class="w-40 h-40 border-2 border-chocolate p-2 rounded-xl mb-3 flex items-center justify-center bg-cream">
+                            <i class="fa-solid fa-qrcode text-8xl text-chocolate"></i>
+                        </div>
+                        <div class="font-mono text-xs font-bold text-chocolate">UPI ID: trustin.ngo@upi</div>
+                        <div class="text-[11px] text-coffee mt-1">Accepts ₹100 to ₹1,00,000 via any UPI App</div>
+                    </div>
                 </div>
-            </div>
-        </section>
+            </section>
 
-        <!-- Public Donor Feed -->
-        <section id="donors" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 border-t-2 border-chocolate">
-        <div class="mb-8 flex justify-between items-center flex-wrap gap-4">
-                <div>
-                    <h3 class="text-2xl font-black text-chocolate mb-1">Public Donor Feed & Receipts</h3>
-                    <p class="text-coffee text-sm font-medium">All donor names and amounts are publicly displayed. Click <strong>Receipt</strong> on any entry.</p>
+            <!-- Public Donor Feed -->
+            <section id="donors" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 border-t-2 border-chocolate">
+                <div class="mb-8 flex justify-between items-center flex-wrap gap-4">
+                    <div>
+                        <h3 class="text-2xl font-black text-chocolate mb-1">Public Donor Feed & Receipts</h3>
+                        <p class="text-coffee text-sm font-medium">All donor names, purposes, and amounts are publicly displayed. Click <strong>Receipt</strong> on any entry.</p>
+                    </div>
+                    <button onclick="exportDonorCsv()" class="bg-mocha hover:bg-chocolate hover:text-white text-chocolate font-bold px-4 py-2.5 rounded-xl border-2 border-chocolate text-xs font-mono transition flex items-center gap-2">
+                        <i class="fa-solid fa-file-csv"></i> Export CSV Ledger
+                    </button>
                 </div>
-            </div>
 
-            <div class="bg-white border-2 border-chocolate rounded-2xl overflow-hidden shadow-sm">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse text-sm font-mono">
-                        <thead>
-                            <tr class="bg-mocha text-chocolate text-xs uppercase border-b-2 border-chocolate">
-                                <th class="p-4 font-black">Receipt ID</th>
-                                <th class="p-4 font-black">Donor Name</th>
-                                <th class="p-4 font-black">Amount (INR)</th>
-                                <th class="p-4 font-black">Impact Pool</th>
-                                <th class="p-4 font-black">Date/Time</th>
-                                <th class="p-4 font-black text-right">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody id="donorTableBody" class="divide-y divide-coffee text-xs">
-                            <tr class="hover:bg-cream transition">
-                                <td class="p-4 font-bold text-coffee">#TIN-8841</td>
-                                <td class="p-4 font-black text-chocolate">Priya Sharma</td>
-                                <td class="p-4 font-black text-chocolate">₹5,000</td>
-                                <td class="p-4 text-coffee font-medium">Monthly Family Ration Kits</td>
-                                <td class="p-4 text-coffee">14 Nov 2026</td>
-                                <td class="p-4 text-right">
-                                    <button onclick="viewReceipt('TIN-8841', 'Priya Sharma', 5000, 'Monthly Family Ration Kits', '14 Nov 2026')" class="bg-mocha hover:bg-chocolate hover:text-white text-chocolate font-bold px-3 py-1.5 rounded-lg border border-chocolate transition">
-                                        <i class="fa-solid fa-print mr-1"></i> Receipt
-                                    </button>
-                                </td>
-                            </tr>
-                            <tr class="hover:bg-cream transition">
-                                <td class="p-4 font-bold text-coffee">#TIN-8840</td>
-                                <td class="p-4 font-black text-chocolate">Kalyan Kumar</td>
-                                <td class="p-4 font-black text-chocolate">₹2,500</td>
-                                <td class="p-4 text-coffee font-medium">Clean Water Filtration Units</td>
-                                <td class="p-4 text-coffee">14 Nov 2026</td>
-                                <td class="p-4 text-right">
-                                    <button onclick="viewReceipt('TIN-8840', 'Kalyan Kumar', 2500, 'Clean Water Filtration Units', '14 Nov 2026')" class="bg-mocha hover:bg-chocolate hover:text-white text-chocolate font-bold px-3 py-1.5 rounded-lg border border-chocolate transition">
-                                        <i class="fa-solid fa-print mr-1"></i> Receipt
-                                    </button>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+                <div class="bg-white border-2 border-chocolate rounded-2xl overflow-hidden shadow-sm">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm font-mono">
+                            <thead>
+                                <tr class="bg-mocha text-chocolate text-xs uppercase border-b-2 border-chocolate">
+                                    <th class="p-4 font-black">Receipt ID</th>
+                                    <th class="p-4 font-black">Donor Name</th>
+                                    <th class="p-4 font-black">Amount (INR)</th>
+                                    <th class="p-4 font-black">Purpose / Allocation</th>
+                                    <th class="p-4 font-black">Date/Time</th>
+                                    <th class="p-4 font-black text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="donorTableBody" class="divide-y divide-coffee text-xs">
+                                <tr class="hover:bg-cream transition">
+                                    <td class="p-4 font-bold text-coffee">#TIN-8841</td>
+                                    <td class="p-4 font-black text-chocolate">Priya Sharma</td>
+                                    <td class="p-4 font-black text-chocolate">₹5,000</td>
+                                    <td class="p-4 text-coffee font-medium">Monthly Family Ration Kits</td>
+                                    <td class="p-4 text-coffee">14 Nov 2026</td>
+                                    <td class="p-4 text-right">
+                                        <button onclick="viewReceipt('TIN-8841', 'Priya Sharma', 5000, 'Monthly Family Ration Kits', '14 Nov 2026')" class="bg-mocha hover:bg-chocolate hover:text-white text-chocolate font-bold px-3 py-1.5 rounded-lg border border-chocolate transition">
+                                            <i class="fa-solid fa-print mr-1"></i> Receipt
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-cream transition">
+                                    <td class="p-4 font-bold text-coffee">#TIN-8840</td>
+                                    <td class="p-4 font-black text-chocolate">Kalyan Kumar</td>
+                                    <td class="p-4 font-black text-chocolate">₹2,500</td>
+                                    <td class="p-4 text-coffee font-medium">Clean Water Filtration Units</td>
+                                    <td class="p-4 text-coffee">14 Nov 2026</td>
+                                    <td class="p-4 text-right">
+                                        <button onclick="viewReceipt('TIN-8840', 'Kalyan Kumar', 2500, 'Clean Water Filtration Units', '14 Nov 2026')" class="bg-mocha hover:bg-chocolate hover:text-white text-chocolate font-bold px-3 py-1.5 rounded-lg border border-chocolate transition">
+                                            <i class="fa-solid fa-print mr-1"></i> Receipt
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
-            </div>
-        </section>
-    </main>
+            </section>
+        </main>
 
-    <!-- Donation Modal -->
+        <!-- Footer -->
+        <footer class="bg-cream border-t-2 border-chocolate py-8 text-center text-xs text-chocolate font-mono font-bold">
+            <p>© 2026 Trust-in NGO | Authorized Access Portal | 100% Open Public Ledger</p>
+        </footer>
+    </div>
+
+    <!-- Donation Modal (Includes Manual Custom Purpose Column) -->
     <div id="donateModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white border-2 border-chocolate rounded-3xl max-w-md w-full p-6 sm:p-8 relative shadow-2xl">
+        <div class="bg-white border-2 border-chocolate rounded-3xl max-w-md w-full p-6 sm:p-8 relative shadow-2xl max-h-[92vh] overflow-y-auto">
             <button onclick="closeDonateModal()" class="absolute top-5 right-5 text-chocolate hover:text-coffee">
                 <i class="fa-solid fa-xmark text-xl"></i>
             </button>
@@ -398,11 +439,20 @@
                 </div>
                 <div>
                     <label class="block text-xs font-mono text-chocolate font-bold mb-1.5">Select Impact Pool</label>
-                    <select id="modalPoolSelect" class="w-full rounded-xl px-4 py-3 text-sm font-medium">
-                        <option>Clean Water Filtration Units</option>
-                        <option>Emergency Medical Kits</option>
-                        <option>Monthly Family Ration Kits</option>
+                    <select id="modalPoolSelect" onchange="toggleManualPurposeField()" class="w-full rounded-xl px-4 py-3 text-sm font-medium">
+                        <option value="Clean Water Filtration Units">Clean Water Filtration Units</option>
+                        <option value="Emergency Medical Kits">Emergency Medical Kits</option>
+                        <option value="Monthly Family Ration Kits">Monthly Family Ration Kits</option>
+                        <option value="CUSTOM">Other (Manual Custom Purpose)</option>
                     </select>
+                </div>
+                <!-- Manual Entry Column for Other / Special Purposes -->
+                <div id="manualPurposeContainer" class="bg-mocha/60 border-2 border-dashed border-chocolate rounded-2xl p-3.5">
+                    <label class="block text-xs font-mono text-chocolate font-black mb-1.5">
+                        <i class="fa-solid fa-pen-to-square mr-1"></i> Manual Purpose / Custom Allocation Column
+                    </label>
+                    <input type="text" id="manualPurposeInput" placeholder="Mention specific reason (e.g., Winter blankets, school notebooks, ambulance fuel)" class="w-full rounded-xl px-4 py-2.5 text-sm font-medium">
+                    <p class="text-[11px] font-mono text-coffee mt-1">Required when "Other (Manual Custom Purpose)" is selected; optional for pool notes.</p>
                 </div>
                 <div>
                     <label class="block text-xs font-mono text-chocolate font-bold mb-1.5">Payment Mode</label>
@@ -427,7 +477,7 @@
             </button>
             <h3 class="text-xl font-black text-chocolate mb-1">Trust-in NGO QR Scanner</h3>
             <p class="text-xs text-coffee mb-4 font-mono">Scan a receipt QR code to verify authenticity or scan UPI QR</p>
-            
+
             <div class="relative w-full h-56 bg-chocolate rounded-2xl overflow-hidden border-2 border-chocolate mb-4 flex items-center justify-center">
                 <video id="qrVideoFeed" class="w-full h-full object-cover hidden" autoplay playsinline></video>
                 <div id="scannerPlaceholder" class="text-white text-center p-4">
@@ -457,7 +507,6 @@
                 <i class="fa-solid fa-xmark text-xl"></i>
             </button>
 
-            <!-- Printable Area -->
             <div id="printableReceiptArea" class="border-2 border-chocolate rounded-2xl p-6 bg-white text-chocolate">
                 <div class="flex justify-between items-start border-b-2 border-chocolate pb-4 mb-4">
                     <div>
@@ -480,9 +529,9 @@
                         <span class="text-coffee">Received From:</span>
                         <span id="recNameDisplay" class="font-black text-base">Donor Name</span>
                     </div>
-                    <div class="flex justify-between border-b border-dashed border-coffee pb-2">
-                        <span class="text-coffee">Allocated Pool:</span>
-                        <span id="recPoolDisplay" class="font-bold">Clean Water</span>
+                    <div class="flex justify-between border-b border-dashed border-coffee pb-2 gap-4">
+                        <span class="text-coffee shrink-0">Purpose / Allocation:</span>
+                        <span id="recPoolDisplay" class="font-bold text-right">Clean Water</span>
                     </div>
                     <div class="flex justify-between border-b border-dashed border-coffee pb-2">
                         <span class="text-coffee">Amount Paid (INR):</span>
@@ -503,7 +552,6 @@
                 </div>
             </div>
 
-            <!-- Action Buttons -->
             <div class="no-print flex gap-3 mt-6">
                 <button onclick="window.print()" class="flex-1 bg-chocolate hover:bg-coffee text-white font-bold py-3.5 rounded-xl transition flex items-center justify-center gap-2">
                     <i class="fa-solid fa-print"></i> Print / Save as PDF
@@ -515,26 +563,67 @@
         </div>
     </div>
 
-    <!-- Footer -->
-    <footer class="bg-cream border-t-2 border-chocolate py-8 text-center text-xs text-chocolate font-mono font-bold">
-        <p>© 2026 Trust-in NGO | White & Coffee Contrast Edition | 100% Open Public Ledger</p>
-    </footer>
-
     <script>
+        const donorRecords = [
+            { id: 'TIN-8841', name: 'Priya Sharma', amount: 5000, purpose: 'Monthly Family Ration Kits', date: '14 Nov 2026' },
+            { id: 'TIN-8840', name: 'Kalyan Kumar', amount: 2500, purpose: 'Clean Water Filtration Units', date: '14 Nov 2026' }
+        ];
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('loginUser').value.trim();
+            const pass = document.getElementById('loginPass').value;
+            const errorEl = document.getElementById('loginError');
+
+            if (user === 'admin' && pass === 'trustin2026') {
+                sessionStorage.setItem('trustin_auth', user);
+                document.getElementById('loggedUserBadge').innerText = user;
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('mainAppContent').classList.remove('hidden');
+                errorEl.classList.add('hidden');
+            } else {
+                errorEl.classList.remove('hidden');
+            }
+        }
+
+        function handleLogout() {
+            sessionStorage.removeItem('trustin_auth');
+            document.getElementById('mainAppContent').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('loginPass').value = '';
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedUser = sessionStorage.getItem('trustin_auth');
+            if (savedUser) {
+                document.getElementById('loggedUserBadge').innerText = savedUser;
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('mainAppContent').classList.remove('hidden');
+            }
+            toggleManualPurposeField();
+        });
+
         let totalRaised = 384920;
         let videoStream = null;
 
         function calculateYield(val) {
             const amount = parseInt(val);
-            document.getElementById('sliderValue').innerText = '₹' + amount.toLocaleString('en-IN');
+document.getElementById('sliderValue').innerText = '₹' + amount.toLocaleString('en-IN');
             document.getElementById('yieldRations').innerText = Math.floor(amount / 50) + ' Meals';
             document.getElementById('yieldWater').innerText = Math.floor(amount / 10) + ' Liters';
             document.getElementById('yieldMeds').innerText = Math.max(1, Math.floor(amount / 500)) + ' Kits';
             document.getElementById('modalAmountInput').value = amount;
         }
 
+        function toggleManualPurposeField() {
+            const poolSelect = document.getElementById('modalPoolSelect').value;
+            const manualInput = document.getElementById('manualPurposeInput');
+            manualInput.required = (poolSelect === 'CUSTOM');
+        }
+
         function openDonateModal() {
             document.getElementById('donateModal').classList.remove('hidden');
+            toggleManualPurposeField();
         }
 
         function openDonateModalWithPool(poolName) {
@@ -546,20 +635,37 @@
             document.getElementById('donateModal').classList.add('hidden');
         }
 
+        function escapeJs(str) {
+            return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        }
+
         function handleContribution(e) {
             e.preventDefault();
             const name = document.getElementById('donorNameInput').value.trim();
             const amount = parseInt(document.getElementById('modalAmountInput').value);
             const pool = document.getElementById('modalPoolSelect').value;
+            const manualPurpose = document.getElementById('manualPurposeInput').value.trim();
 
             if (amount < 100 || amount > 100000) {
                 alert('Please enter an amount between ₹100 and ₹1,00,000.');
                 return;
             }
 
+            let finalPurpose = pool;
+            if (pool === 'CUSTOM') {
+                if (!manualPurpose) {
+                    alert('Please enter the manual custom purpose for this donation.');
+                    return;
+                }
+                finalPurpose = manualPurpose;
+            } else if (manualPurpose) {
+                finalPurpose = `${pool} — ${manualPurpose}`;
+            }
+
             const receiptId = 'TIN-' + Math.floor(1000 + Math.random() * 9000);
             const today = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 
+            donorRecords.unshift({ id: receiptId, name, amount, purpose: finalPurpose, date: today });
             totalRaised += amount;
             document.getElementById('totalRaisedText').innerText = '₹' + totalRaised.toLocaleString('en-IN');
 
@@ -570,10 +676,10 @@
                 <td class="p-4 font-bold text-coffee">#${receiptId}</td>
                 <td class="p-4 font-black text-chocolate">${name}</td>
                 <td class="p-4 font-black text-chocolate">₹${amount.toLocaleString('en-IN')}</td>
-                <td class="p-4 text-coffee font-medium">${pool}</td>
+                <td class="p-4 text-coffee font-medium">${finalPurpose}</td>
                 <td class="p-4 text-coffee">${today}</td>
                 <td class="p-4 text-right">
-                    <button onclick="viewReceipt('${receiptId}', '${name.replace(/'/g, "\\'")}', ${amount}, '${pool}', '${today}')" class="bg-chocolate text-white font-bold px-3 py-1.5 rounded-lg border border-chocolate transition">
+                    <button onclick="viewReceipt('${receiptId}', '${escapeJs(name)}', ${amount}, '${escapeJs(finalPurpose)}', '${today}')" class="bg-chocolate text-white font-bold px-3 py-1.5 rounded-lg border border-chocolate transition">
                         <i class="fa-solid fa-print mr-1"></i> Receipt
                     </button>
                 </td>
@@ -582,7 +688,28 @@
 
             closeDonateModal();
             document.getElementById('donorNameInput').value = '';
-            viewReceipt(receiptId, name, amount, pool, today);
+            document.getElementById('manualPurposeInput').value = '';
+            document.getElementById('modalPoolSelect').value = 'Clean Water Filtration Units';
+            viewReceipt(receiptId, name, amount, finalPurpose, today);
+        }
+
+        function exportDonorCsv() {
+            const headers = ['Receipt ID', 'Donor Name', 'Amount (INR)', 'Purpose / Allocation', 'Date'];
+            const rows = donorRecords.map(r => [
+                r.id,
+                `"${r.name.replace(/"/g, '""')}"`,
+                r.amount,
+                `"${r.purpose.replace(/"/g, '""')}"`,
+                `"${r.date}"`
+            ].join(','));
+            const csv = [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'trust-in-ngo-donor-ledger.csv';
+            a.click();
+            URL.revokeObjectURL(url);
         }
 
         function viewReceipt(id, name, amount, pool, date) {
@@ -638,4 +765,3 @@
     </script>
 </body>
 </html>
-            
